@@ -26,7 +26,7 @@ export function createSummer(G){
  let lawnM,tuftM,sprigM;
  function mats(){if(lawnM)return;S.uSoil.value=M.ziemia.map;
   const tex=(t,k)=>{const q=t.clone();q.repeat.set(k,k);q.needsUpdate=true;return q};
-  lawnM=new T.MeshStandardMaterial({map:tex(M.trawaL.map,16/1.3),normalMap:tex(M.trawaL.normalMap,16/1.3),roughness:1});
+  lawnM=G.fast?new T.MeshLambertMaterial({map:tex(M.trawaL.map,16/1.3)}):new T.MeshStandardMaterial({map:tex(M.trawaL.map,16/1.3),normalMap:tex(M.trawaL.normalMap,16/1.3),roughness:1});
   lawnM.onBeforeCompile=s=>{Object.assign(s.uniforms,{uH:U.uH,uHint:U.uHint,uTime:U.uTime,...S});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D uH;varying vec2 vG;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG=uv;transformed.y+=texture2D(uH,uv).r-.4;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -42,14 +42,15 @@ uniform sampler2D uH,gT,uSoil;uniform float uHint,uTime;varying vec2 vG;float hh
  {float e=.003;vec2 gr=vec2(hh(vG+vec2(e,0.))-hh(vG-vec2(e,0.)),hh(vG+vec2(0.,e))-hh(vG-vec2(0.,e)))/(e*32.);
  vec3 wn=inverseTransformDirection(normal,viewMatrix);wn.xz-=gr;normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`)};
   const blade=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');for(let i=0;i<46;i++){const x=6+Math.random()*116,h=60+Math.random()*66,b=rnd(18,-18),w=2.2+Math.random()*2.6,v=150+Math.random()*90;g.fillStyle=`rgb(${v*.62|0},${v|0},${v*.34|0})`;g.beginPath();g.moveTo(x-w,128);g.quadraticCurveTo(x-w*.6+b*.3,128-h*.5,x+b,128-h);g.quadraticCurveTo(x+w*.6+b*.3,128-h*.5,x+w,128);g.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
-  tuftM=new T.MeshStandardMaterial({map:blade,alphaTest:.35,side:T.DoubleSide,roughness:.9,color:'#c9c79e'});
+  tuftM=G.fast?new T.MeshLambertMaterial({map:blade,alphaTest:.35,side:T.DoubleSide,color:'#c9c79e'}):new T.MeshStandardMaterial({map:blade,alphaTest:.35,side:T.DoubleSide,roughness:.9,color:'#c9c79e'});
   tuftM.onBeforeCompile=s=>{Object.assign(s.uniforms,{uH:U.uH,uTime:U.uTime,...S});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D uH,gT;uniform float uTime;varying float vK;').replace('#include <begin_vertex>',`#include <begin_vertex>
  vec2 rt=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz;vec2 gu=(rt-vec2(-8.,-7.))/16.;float gh=texture2D(gT,gu).r*.5,dg=texture2D(uH,gu).r-.4;vK=position.y;
  transformed.y*=gh*1.3;transformed.x+=sin(uTime*1.7+rt.x*1.3+rt.y*.8)*.2*gh*vK*vK;if(gh<.08||abs(dg)>.02)transformed=vec3(0.,-60.,0.);`);
+   if(G.fast)G.NF(s);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(.42,1.15,vK);')};
   const st=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.strokeStyle='#7a8f3c';g.lineWidth=4;g.beginPath();g.moveTo(32,128);g.lineTo(32,14);g.stroke();for(let i=0;i<9;i++){const y=118-i*12.5,L=20-i*1.1;for(const s of[-1,1]){g.save();g.translate(32,y);g.rotate(s*(.62+i*.03)-(s<0?Math.PI:0)*0);g.fillStyle=['#a5cf4e','#8fbf3f','#b9da66'][(i+(s>0))%3];g.beginPath();g.ellipse(s*L*.62,-L*.34,L*.62,L*.27,-s*.55,0,7);g.fill();g.restore()}}g.fillStyle='#c6e276';g.beginPath();g.ellipse(32,12,6,12,0,0,7);g.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
-  sprigM=new T.MeshStandardMaterial({map:st,alphaTest:.35,side:T.DoubleSide,roughness:.8,color:'#e6f2c8'})}
+  sprigM=G.lite1(new T.MeshStandardMaterial({map:st,alphaTest:.35,side:T.DoubleSide,roughness:.8,color:'#e6f2c8'}))}
 
  /* ---------- PODWÓRKO LATEM ---------- */
  const cross=(w)=>{const a=[0,1].map(i=>{const g=new T.PlaneGeometry(w,1);g.translate(0,.5,0);g.rotateY(i*Math.PI/2);const n=g.attributes.normal;for(let q=0;q<4;q++)n.setXYZ(q,0,1,0);return g.toNonIndexed()});return mergeGeometries(a)};
