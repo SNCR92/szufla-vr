@@ -64,7 +64,7 @@ uniform sampler2D uH,gT,uSoil;uniform float uHint,uTime;varying vec2 vG;float hh
   /* pędy żywopłotu wystające poza właściwy kształt */
   sprig=[];const sp=LQ?.15:.13;for(const[x0,x1,z0,z1,h,side]of G.HEDGE[y]){const put=(p,n)=>{if(fbm(p.x*.11+.3,p.z*.11+p.y*.1+.2,8,2)>.33)sprig.push({p,n,e:0})};
    for(let x=x0+.06;x<x1;x+=sp)for(let z=z0+.06;z<z1;z+=sp)put(V(x+rnd(.03,-.03),h-.05,z+rnd(.03,-.03)),V(rnd(.25,-.25),1,rnd(.25,-.25)).normalize());
-   for(let yy=.28;yy<h-.05;yy+=sp){if(side==='E')for(let z=z0+.06;z<z1;z+=sp)put(V(x1-.05,yy,z),V(1,rnd(.35,-.1),rnd(.25,-.25)).normalize());else for(let x=x0+.06;x<x1;x+=sp)put(V(x,yy,side==='S'?z1-.05:z0+.05),V(rnd(.25,-.25),rnd(.35,-.1),side==='S'?1:-1).normalize())}}
+   for(let yy=.28;yy<h-.05;yy+=sp){for(const f of side)if(f==='E'||f==='W')for(let z=z0+.06;z<z1;z+=sp)put(V(f==='E'?x1-.05:x0+.05,yy,z),V(f==='E'?1:-1,rnd(.35,-.1),rnd(.25,-.25)).normalize());else for(let x=x0+.06;x<x1;x+=sp)put(V(x,yy,f==='S'?z1-.05:z0+.05),V(rnd(.25,-.25),rnd(.35,-.1),f==='S'?1:-1).normalize())}}
   sprigs=new T.InstancedMesh(cross(.13),sprigM,sprig.length);sprigs.frustumCulled=false;sprigs.castShadow=!LQ;group.add(sprigs);
   /* liście i ścinki */
   const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,0,.12,-.28,.5,0,0,-.5,0,0,.5,0,0,0,.12,.28],3));lg.computeVertexNormals();
@@ -169,4 +169,4 @@ uniform sampler2D uH,gT,uSoil;uniform float uHint,uTime;varying vec2 vG;float hh
   take(){const r=near();if(r)equip(r.k)},stop(){rev=0;if(spin)spin.material.opacity=0},
   get tool(){return tool},get grip(){return GRIP[tool]||'D'},get holes(){return holes},get heap(){return heap},get racks(){return racks},get prog(){return prog},get bits(){return bit},get sprig(){return sprig},get grass(){return grass},get lawn(){return lawn},
   text(){return tasks.map(k=>TASKNAME[k]+' '+Math.floor((prog[k]||0)*100)+'%').join('  ')},
-  limit(){let t=45;for(const k of tasks)t+=k==='kosa'?total*CELL*CELL*2.6:k==='nozyce'?S.sp*.5:k==='miotla'?maxOn*.42:150;return t}}}
+  limit(){let t=45;for(const k of tasks)t+=k==='kosa'?total*CELL*CELL*2.6:k==='nozyce'?S.sp*.2:k==='miotla'?maxOn*.42:150;return t}}}
